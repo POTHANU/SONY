@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sony WH-1000XM5 | Immersive Sound Experience</title>
+    <meta name="description" content="Experience the Sony WH-1000XM5 wireless noise-cancelling headphones in stunning 3D. Premium sound, premium design.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #111111;
+            --bg-card-hover: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --text-muted: #555555;
+            --accent: #ff6600;
+            --accent-glow: rgba(255, 102, 0, 0.3);
+            --accent-secondary: #ff8533;
+            --border: rgba(255, 255, 255, 0.06);
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* ============ SCROLLBAR ============ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* ============ NAVBAR ============ */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0 60px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.4s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(0, 0, 0, 0.92);
+            height: 64px;
+        }
+
+        .nav-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-logo span {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 10px 28px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        /* ============ HERO SECTION ============ */
+        #hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #three-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse 60% 50% at 30% 50%, rgba(0,0,0,0.4) 0%, transparent 70%),
+                linear-gradient(180deg, transparent 70%, var(--bg-primary) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            padding: 0 80px;
+            max-width: 650px;
+            pointer-events: all;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255, 102, 0, 0.1);
+            border: 1px solid rgba(255, 102, 0, 0.25);
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(48px, 6vw, 82px);
+            font-weight: 800;
+            line-height: 1.0;
+            letter-spacing: -3px;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--accent) 0%, #ff9955 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            max-width: 480px;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            animation: fadeInUp 0.8s ease 0.8s both;
+        }
+
+        .btn-primary {
+            padding: 16px 40px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            padding: 16px 40px;
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            animation: fadeInUp 0.8s ease 1.2s both;
+        }
+
+        .scroll-indicator span {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(180deg, var(--accent), transparent);
+            animation: scroll-anim 2s ease infinite;
+        }
+
+        @keyframes scroll-anim {
+            0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+            50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+            50.1% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+            100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+        }
+
+        /* ============ SECTION STYLES ============ */
+        section {
+            padding: 120px 80px;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(36px, 4vw, 56px);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .section-desc {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            max-width: 540px;
+        }
+
+        /* ============ FEATURES SECTION ============ */
+        #features {
+            background: var(--bg-secondary);
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .features-header .section-desc {
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 44px 36px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 102, 0, 0.15);
+            transform: translateY(-6px);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 102, 0, 0.08);
+            border: 1px solid rgba(255, 102, 0, 0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .feature-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        /* ============ GALLERY SECTION ============ */
+        #gallery {
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .gallery-header .section-desc {
+            margin: 0 auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent 30%, rgba(255,102,0,0.3) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255,102,0,0.2);
+            box-shadow: 0 20px 60px rgba(255,102,0,0.08);
+        }
+
+        .gallery-item.main {
+            grid-row: span 2;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .gallery-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 24px 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            z-index: 1;
+        }
+
+        .gallery-label h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .gallery-label span {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .gallery-item.main {
+                grid-row: span 1;
+            }
+        }
+
+        /* ============ SPECS SECTION ============ */
+        #specs {
+            background: var(--bg-primary);
+        }
+
+        .specs-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .specs-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .specs-circle {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,102,0,0.08) 0%, transparent 70%);
+            border: 1px solid rgba(255,102,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: float-slow 6s ease-in-out infinite;
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .specs-circle::after {
+            content: '';
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,102,0,0.06);
+        }
+
+        .specs-center-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 80px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -4px;
+        }
+
+        .specs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .spec-item:hover {
+            padding-left: 12px;
+        }
+
+        .spec-item:hover .spec-label {
+            color: var(--text-primary);
+        }
+
+        .spec-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .spec-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* ============ EXPERIENCE SECTION ============ */
+        #experience {
+            background: var(--bg-secondary);
+            text-align: center;
+        }
+
+        .exp-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            max-width: 1000px;
+            margin: 60px auto 0;
+        }
+
+        .stat-item {
+            padding: 40px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: rgba(255,102,0,0.2);
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-unit {
+            font-size: 20px;
+            -webkit-text-fill-color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* ============ CTA SECTION ============ */
+        #cta {
+            background: var(--bg-primary);
+            text-align: center;
+            padding: 140px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,102,0,0.08), transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        #cta .section-title {
+            position: relative;
+            z-index: 1;
+        }
+
+        #cta .section-desc {
+            margin: 0 auto 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 56px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-price .currency {
+            font-size: 28px;
+            vertical-align: super;
+            color: var(--text-secondary);
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            padding: 60px 80px 40px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-primary);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .footer-logo span {
+            color: var(--accent);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-copy {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ============ ANIMATIONS ============ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Floating particles overlay */
+        .particles-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1024px) {
+            section { padding: 80px 40px; }
+            nav { padding: 0 30px; }
+            .hero-content { padding: 0 40px; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .specs-wrapper { grid-template-columns: 1fr; gap: 50px; }
+            .exp-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            section { padding: 60px 24px; }
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .hero-content { padding: 0 24px; max-width: 100%; }
+            .features-grid { grid-template-columns: 1fr; }
+            .specs-circle { width: 280px; height: 280px; }
+            .specs-center-text { font-size: 52px; }
+            .exp-stats { grid-template-columns: 1fr 1fr; gap: 16px; }
+            .hero-buttons { flex-direction: column; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .footer-content { flex-direction: column; gap: 20px; text-align: center; }
+            .footer-links { flex-wrap: wrap; justify-content: center; }
+        }
+
+        /* ============ MOUSE FOLLOWER ============ */
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,102,0,0.06), transparent 70%);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+            mix-blend-mode: screen;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- ============ NAVBAR ============ -->
+    <nav id="navbar">
+        <a href="#" class="nav-logo">SONY<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#specs">Specs</a></li>
+            <li><a href="#experience">Experience</a></li>
+        </ul>
+        <a href="#cta" class="nav-cta">Buy Now</a>
+    </nav>
+
+    <!-- ============ HERO ============ -->
+    <section id="hero">
+        <canvas id="three-canvas"></canvas>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-badge">New Release — 2026</div>
+            <h1 class="hero-title">
+                Feel Every<br>
+                <span class="highlight">Beat.</span>
+            </h1>
+            <p class="hero-subtitle">
+                The Sony WH-1000XM5 redefines silence. Industry-leading noise cancellation meets 
+                30-hour battery life in our most comfortable design ever.
+            </p>
+            <div class="hero-buttons">
+                <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">
+                    Shop Now — $349
+                </button>
+                <button class="btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+                    Explore
+                </button>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section id="features">
+        <div class="features-header reveal">
+            <span class="section-label">Features</span>
+            <h2 class="section-title">Engineered for<br>Perfection</h2>
+            <p class="section-desc">Every detail is crafted to deliver an unparalleled audio experience that adapts to your world.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon">🎧</div>
+                <h3>Noise Cancellation</h3>
+                <p>Two processors control 8 microphones for unprecedented noise cancellation. Auto NC Optimizer adapts to your environment in real time.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">🔊</div>
+                <h3>Hi-Res Audio</h3>
+                <p>30mm driver with an integrated processor delivers breathtaking clarity in a wide frequency range up to 40kHz.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">🔋</div>
+                <h3>30-Hour Battery</h3>
+                <p>Listen all day with 30 hours of battery life. A quick 3-minute charge gives you 3 hours of playback when you need it.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">🎤</div>
+                <h3>Crystal Calls</h3>
+                <p>Advanced AI-powered noise reduction keeps your voice clear and natural while filtering background noise during calls.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">✨</div>
+                <h3>Multipoint</h3>
+                <p>Connect to two devices simultaneously and switch between them seamlessly — from laptop to phone in an instant.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">🪶</div>
+                <h3>Ultra Comfort</h3>
+                <p>Redesigned headband and soft-fit leather reduce pressure for all-day comfort. 20% lighter than the previous generation.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section id="gallery">
+        <div class="gallery-header reveal">
+            <span class="section-label">Product Views</span>
+            <h2 class="section-title">Every Angle,<br>Pure Design</h2>
+            <p class="section-desc">Crafted with precision. Admire the WH-1000XM5 from every perspective.</p>
+        </div>
+
+        <div class="gallery-grid">
+            <div class="gallery-item main reveal">
+                <img src="images/sony-front.png" alt="Sony WH-1000XM5 Front View" loading="lazy">
+                <div class="gallery-label">
+                    <h4>Front View</h4>
+                    <span>3/4 Perspective</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="images/sony-side.png" alt="Sony WH-1000XM5 Side View" loading="lazy">
+                <div class="gallery-label">
+                    <h4>Side Profile</h4>
+                    <span>Headband Curve</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="images/sony-top.png" alt="Sony WH-1000XM5 Top View" loading="lazy">
+                <div class="gallery-label">
+                    <h4>Top Down</h4>
+                    <span>Overhead View</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery-grid" style="margin-top: 20px; grid-template-columns: 1fr;">
+            <div class="gallery-item reveal">
+                <img src="images/sony-detail.png" alt="Sony WH-1000XM5 Detail View" loading="lazy" style="max-height: 400px;">
+                <div class="gallery-label">
+                    <h4>Cushion Detail</h4>
+                    <span>Soft-Fit Leather</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SPECS ============ -->
+    <section id="specs">
+        <div class="specs-wrapper">
+            <div class="specs-visual reveal">
+                <div class="specs-circle">
+                    <span class="specs-center-text">XM5</span>
+                </div>
+            </div>
+
+            <div class="specs-list reveal">
+                <span class="section-label">Technical Specifications</span>
+                <h2 class="section-title" style="margin-bottom: 40px;">Built to<br>Impress</h2>
+
+                <div class="spec-item">
+                    <span class="spec-label">Driver Size</span>
+                    <span class="spec-value">30mm</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Frequency Range</span>
+                    <span class="spec-value">4Hz — 40kHz</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Battery Life</span>
+                    <span class="spec-value">30 Hours</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Weight</span>
+                    <span class="spec-value">250g</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Bluetooth</span>
+                    <span class="spec-value">5.2</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Codecs</span>
+                    <span class="spec-value">LDAC / AAC / SBC</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Charging</span>
+                    <span class="spec-value">USB-C</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section id="experience">
+        <div class="reveal">
+            <span class="section-label">By the Numbers</span>
+            <h2 class="section-title">Award-Winning<br>Performance</h2>
+            <p class="section-desc" style="margin: 0 auto;">Trusted by millions of audiophiles and professionals across the globe.</p>
+        </div>
+
+        <div class="exp-stats">
+            <div class="stat-item reveal">
+                <div class="stat-number">30<span class="stat-unit">hr</span></div>
+                <div class="stat-label">Battery Life</div>
+            </div>
+            <div class="stat-item reveal">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Microphones</div>
+            </div>
+            <div class="stat-item reveal">
+                <div class="stat-number">40<span class="stat-unit">kHz</span></div>
+                <div class="stat-label">Frequency Range</div>
+            </div>
+            <div class="stat-item reveal">
+                <div class="stat-number">250<span class="stat-unit">g</span></div>
+                <div class="stat-label">Featherweight</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section id="cta">
+        <div class="cta-glow"></div>
+        <span class="section-label reveal">Limited Edition</span>
+        <h2 class="section-title reveal">Own the Silence.</h2>
+        <p class="section-desc reveal">Experience the world's best noise-cancelling headphones. Free shipping worldwide. 30-day returns.</p>
+        <div class="cta-price reveal">
+            <span class="currency">$</span>349
+        </div>
+        <div class="cta-buttons reveal">
+            <button class="btn-primary">Add to Cart</button>
+            <button class="btn-secondary">Compare Models</button>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">SONY<span>.</span></div>
+            <ul class="footer-links">
+                <li><a href="#">Support</a></li>
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+                <li><a href="#">Warranty</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-copy">© 2026 Sony Corporation. All rights reserved. The WH-1000XM5 experience.</div>
+    </footer>
+
+    <!-- ============ THREE.JS SCENE ============ -->
+    <script>
+        // ============================
+        // THREE.JS — 3D HEADPHONES
+        // ============================
+        const canvas = document.getElementById('three-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+
+        camera.position.set(0, 0.5, 6);
+        camera.lookAt(0, 0, 0);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.15);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        mainLight.position.set(5, 8, 5);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+
+        const fillLight = new THREE.DirectionalLight(0xff6600, 0.4);
+        fillLight.position.set(-4, 3, -3);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.PointLight(0xff6600, 1.5, 15);
+        rimLight.position.set(-3, 2, -2);
+        scene.add(rimLight);
+
+        const topLight = new THREE.PointLight(0xffffff, 0.6, 20);
+        topLight.position.set(0, 6, 0);
+        scene.add(topLight);
+
+        const accentLight = new THREE.PointLight(0xff8844, 0.8, 12);
+        accentLight.position.set(3, -1, 3);
+        scene.add(accentLight);
+
+        // Materials
+        const headphoneMat = new THREE.MeshStandardMaterial({
+            color: 0x1a1a1a,
+            metalness: 0.85,
+            roughness: 0.18,
+        });
+
+        const earCupMat = new THREE.MeshStandardMaterial({
+            color: 0x0f0f0f,
+            metalness: 0.9,
+            roughness: 0.12,
+        });
+
+        const cushionMat = new THREE.MeshStandardMaterial({
+            color: 0x222222,
+            metalness: 0.1,
+            roughness: 0.85,
+        });
+
+        const accentMat = new THREE.MeshStandardMaterial({
+            color: 0xff6600,
+            metalness: 0.7,
+            roughness: 0.3,
+            emissive: 0xff4400,
+            emissiveIntensity: 0.3,
+        });
+
+        const innerMat = new THREE.MeshStandardMaterial({
+            color: 0x111111,
+            metalness: 0.5,
+            roughness: 0.6,
+        });
+
+        // Build headphones group
+        const headphones = new THREE.Group();
+
+        // Headband — use multiple toroidal segments
+        const headbandCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-1.55, -0.1, 0),
+            new THREE.Vector3(-1.35, 0.8, 0),
+            new THREE.Vector3(-0.9, 1.45, 0),
+            new THREE.Vector3(-0.3, 1.75, 0),
+            new THREE.Vector3(0, 1.82, 0),
+            new THREE.Vector3(0.3, 1.75, 0),
+            new THREE.Vector3(0.9, 1.45, 0),
+            new THREE.Vector3(1.35, 0.8, 0),
+            new THREE.Vector3(1.55, -0.1, 0),
+        ]);
+
+        // Outer headband
+        const bandGeo = new THREE.TubeGeometry(headbandCurve, 64, 0.08, 16, false);
+        const headband = new THREE.Mesh(bandGeo, headphoneMat);
+        headphones.add(headband);
+
+        // Inner cushion band
+        const cushionCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-1.2, 0.3, 0),
+            new THREE.Vector3(-0.8, 1.1, 0),
+            new THREE.Vector3(-0.3, 1.45, 0),
+            new THREE.Vector3(0, 1.52, 0),
+            new THREE.Vector3(0.3, 1.45, 0),
+            new THREE.Vector3(0.8, 1.1, 0),
+            new THREE.Vector3(1.2, 0.3, 0),
+        ]);
+
+        const cushionBandGeo = new THREE.TubeGeometry(cushionCurve, 48, 0.12, 12, false);
+        const cushionBand = new THREE.Mesh(cushionBandGeo, cushionMat);
+        headphones.add(cushionBand);
+
+        // Function to create ear cup
+        function createEarCup(xPos) {
+            const cupGroup = new THREE.Group();
+
+            // Outer shell — rounded cylinder
+            const outerShellGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.55, 48, 1, false);
+            const outerShell = new THREE.Mesh(outerShellGeo, earCupMat);
+            outerShell.rotation.z = Math.PI / 2;
+            cupGroup.add(outerShell);
+
+            // Front cap (convex)
+            const capGeo = new THREE.SphereGeometry(0.72, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2.8);
+            const frontCap = new THREE.Mesh(capGeo, earCupMat);
+            frontCap.rotation.x = Math.PI;
+            frontCap.rotation.z = xPos > 0 ? -Math.PI / 2 : Math.PI / 2;
+            frontCap.position.x = xPos > 0 ? 0.27 : -0.27;
+            cupGroup.add(frontCap);
+
+            // Inner face (the part touching the ear)
+            const innerGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.06, 48);
+            const innerFace = new THREE.Mesh(innerGeo, innerMat);
+            innerFace.rotation.z = Math.PI / 2;
+            innerFace.position.x = xPos > 0 ? -0.27 : 0.27;
+            cupGroup.add(innerFace);
+
+            // Ear cushion ring (torus)
+            const cushionGeo = new THREE.TorusGeometry(0.55, 0.12, 16, 48);
+            const cushion = new THREE.Mesh(cushionGeo, cushionMat);
+            cushion.rotation.y = Math.PI / 2;
+            cushion.position.x = xPos > 0 ? -0.28 : 0.28;
+            cupGroup.add(cushion);
+
+            // Accent ring
+            const accentRingGeo = new THREE.TorusGeometry(0.73, 0.015, 16, 64);
+            const accentRing = new THREE.Mesh(accentRingGeo, accentMat);
+            accentRing.rotation.y = Math.PI / 2;
+            accentRing.position.x = xPos > 0 ? 0.0 : 0.0;
+            cupGroup.add(accentRing);
+
+            // Sony logo — simple circle dot
+            const logoDotGeo = new THREE.CircleGeometry(0.08, 32);
+            const logoDot = new THREE.Mesh(logoDotGeo, accentMat);
+            logoDot.position.x = xPos > 0 ? 0.5 : -0.5;
+            logoDot.rotation.y = xPos > 0 ? -Math.PI / 2 : Math.PI / 2;
+            cupGroup.add(logoDot);
+
+            // Hinge/connector to headband
+            const hingeGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.5, 16);
+            const hinge = new THREE.Mesh(hingeGeo, headphoneMat);
+            hinge.position.y = 0.5;
+            cupGroup.add(hinge);
+
+            // Slider arm
+            const sliderGeo = new THREE.BoxGeometry(0.08, 0.6, 0.08);
+            const slider = new THREE.Mesh(sliderGeo, headphoneMat);
+            slider.position.y = 0.85;
+            cupGroup.add(slider);
+
+            cupGroup.position.set(xPos, -0.3, 0);
+
+            return cupGroup;
+        }
+
+        const leftCup = createEarCup(-1.55);
+        const rightCup = createEarCup(1.55);
+        headphones.add(leftCup);
+        headphones.add(rightCup);
+
+        // Rotate entire model slightly for a dramatic 3/4 view
+        headphones.rotation.x = 0.15;
+        headphones.rotation.y = -0.5;
+        headphones.position.set(1.5, 0, 0);
+
+        scene.add(headphones);
+
+        // ============================
+        // PARTICLE SYSTEM
+        // ============================
+        const particleCount = 600;
+        const particlesGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const velocities = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 20;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.003,
+                y: (Math.random() - 0.5) * 0.003,
+                z: (Math.random() - 0.5) * 0.002,
+            });
+        }
+
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            color: 0xff6600,
+            size: 0.02,
+            transparent: true,
+            opacity: 0.5,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+        });
+
+        const particles = new THREE.Points(particlesGeo, particleMat);
+        scene.add(particles);
+
+        // ============================
+        // SMOOTH ANIMATION SYSTEM
+        // ============================
+        
+        // Raw mouse input (-1 to 1)
+        let rawMouseX = 0, rawMouseY = 0;
+        // Smoothed mouse values (what we actually use for rotation)
+        let smoothMouseX = 0, smoothMouseY = 0;
+        // Cursor glow position (smoothed separately for a trailing effect)
+        let glowX = 0, glowY = 0;
+        // Auto-rotation accumulator (separate from mouse so they don't fight)
+        let autoRotY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            rawMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            rawMouseY = (e.clientY / window.innerHeight) * 2 - 1;
+
+            // Cursor glow — smooth trailing effect
+            glowX = e.clientX;
+            glowY = e.clientY;
+        });
+
+        // Smooth lerp helper
+        function lerp(current, target, factor) {
+            return current + (target - current) * factor;
+        }
+
+        const clock = new THREE.Clock();
+        let smoothGlowX = window.innerWidth / 2;
+        let smoothGlowY = window.innerHeight / 2;
+        const glow = document.getElementById('cursorGlow');
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+            const delta = clock.getDelta();
+
+            // ── Smooth the mouse input ──
+            // Lower factor = smoother/laggier, higher = snappier
+            smoothMouseX = lerp(smoothMouseX, rawMouseX, 0.06);
+            smoothMouseY = lerp(smoothMouseY, rawMouseY, 0.06);
+
+            // ── Floating bob ──
+            const floatY = Math.sin(elapsed * 0.7) * 0.22 + Math.sin(elapsed * 1.3) * 0.06;
+            const floatX = Math.sin(elapsed * 0.4) * 0.1;
+            headphones.position.y = floatY + 0.1;
+            headphones.position.x = 1.5 + floatX;
+
+            // ── Mouse-driven rotation (strong, smooth) ──
+            const targetRotY = -0.5 + smoothMouseX * 0.8;   // wide Y range
+            const targetRotX = 0.15 + smoothMouseY * 0.4;    // moderate X range
+            const targetRotZ = -smoothMouseX * 0.08;          // subtle Z tilt for parallax
+
+            // Slow auto-rotation
+            autoRotY += 0.0008;
+
+            headphones.rotation.y = lerp(headphones.rotation.y, targetRotY + autoRotY, 0.07);
+            headphones.rotation.x = lerp(headphones.rotation.x, targetRotX, 0.07);
+            headphones.rotation.z = lerp(headphones.rotation.z, targetRotZ, 0.05);
+
+            // ── Subtle positional parallax from mouse ──
+            const targetPosZ = smoothMouseY * -0.15;
+            headphones.position.z = lerp(headphones.position.z, targetPosZ, 0.04);
+
+            // ── Smooth cursor glow trailing ──
+            smoothGlowX = lerp(smoothGlowX, glowX, 0.12);
+            smoothGlowY = lerp(smoothGlowY, glowY, 0.12);
+            glow.style.left = smoothGlowX + 'px';
+            glow.style.top = smoothGlowY + 'px';
+
+            // ── Animate particles ──
+            const posAttr = particlesGeo.attributes.position;
+            for (let i = 0; i < particleCount; i++) {
+                posAttr.array[i * 3] += velocities[i].x;
+                posAttr.array[i * 3 + 1] += velocities[i].y;
+                posAttr.array[i * 3 + 2] += velocities[i].z;
+
+                // Wrap around
+                if (Math.abs(posAttr.array[i * 3]) > 10) velocities[i].x *= -1;
+                if (Math.abs(posAttr.array[i * 3 + 1]) > 7) velocities[i].y *= -1;
+                if (posAttr.array[i * 3 + 2] > 4 || posAttr.array[i * 3 + 2] < -8) velocities[i].z *= -1;
+            }
+            posAttr.needsUpdate = true;
+
+            // ── Dynamic lights follow mouse subtly ──
+            rimLight.position.x = -3 + smoothMouseX * 1.5 + Math.sin(elapsed * 0.5) * 0.5;
+            rimLight.position.y = 2 + smoothMouseY * 0.5 + Math.cos(elapsed * 0.3) * 0.3;
+            accentLight.position.x = 3 - smoothMouseX * 0.8;
+            accentLight.position.y = -1 + smoothMouseY * 0.4;
+            accentLight.intensity = 0.6 + Math.sin(elapsed * 1.2) * 0.3;
+
+            // ── Move camera very subtly with mouse for depth ──
+            camera.position.x = lerp(camera.position.x, smoothMouseX * 0.3, 0.03);
+            camera.position.y = lerp(camera.position.y, 0.5 + smoothMouseY * 0.15, 0.03);
+            camera.lookAt(1.2, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ============================
+        // SCROLL ANIMATIONS
+        // ============================
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // ============================
+        // COUNTER ANIMATION
+        // ============================
+        function animateCounters() {
+            document.querySelectorAll('.stat-number').forEach(el => {
+                const text = el.textContent;
+                const match = text.match(/(\d+)/);
+                if (!match) return;
+                const target = parseInt(match[1]);
+                const suffix = text.replace(match[1], '').trim();
+                let current = 0;
+                const inc = target / 60;
+                const timer = setInterval(() => {
+                    current += inc;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.innerHTML = Math.floor(current) + (suffix ? `<span class="stat-unit">${suffix}</span>` : '');
+                }, 25);
+            });
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('.exp-stats');
+        if (statsSection) statsObserver.observe(statsSection);
+    </script>
+</body>
+</html>
